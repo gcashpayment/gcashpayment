@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GCash Receipt Clone</title>
+    <!-- Import Google Fonts to match GCash typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: #0052FF; /* GCash App Blue */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #0a194e;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 400px;
+            background-color: #0052FF;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding-bottom: 30px;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            align-items: center;
+            padding: 20px 20px 40px 20px;
+            color: white;
+            position: relative;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        header h1 {
+            flex: 1;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin-right: 24px; /* offset to keep centered with close btn */
+        }
+
+        /* Main Receipt Card */
+        .receipt-wrapper {
+            padding: 0 20px;
+            position: relative;
+            margin-top: 15px;
+        }
+
+        .check-circle {
+            width: 50px;
+            height: 50px;
+            background-color: #0052FF;
+            border: 3px solid white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .receipt-card {
+            background-color: #ffffff;
+            border-radius: 20px 20px 0 0;
+            padding: 40px 25px 30px;
+            position: relative;
+        }
+
+        /* Zigzag Bottom Edge Magic */
+        .receipt-card::after {
+            content: "";
+            position: absolute;
+            bottom: -12px;
+            left: 0;
+            right: 0;
+            height: 12px;
+            background-image: 
+                linear-gradient(135deg, #ffffff 50%, transparent 50%),
+                linear-gradient(225deg, #ffffff 50%, transparent 50%);
+            background-position: top left, top left;
+            background-size: 16px 16px;
+            background-repeat: repeat-x;
+        }
+
+        /* Recipient Section */
+        .recipient-info {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .recipient-info h2 {
+            font-size: 22px;
+            font-weight: 500px;
+            color: #0329b4;
+            margin-bottom: 3px;
+            letter-spacing: 0.5px;
+        }
+
+        .phone-pill {
+            display: inline-block;
+            background-color: #f0f4ff;
+            color:   #01239e;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 800 ;
+            margin-bottom: 3px;
+        }
+
+        .recipient-info p {
+            color: #8da2b5;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #e2e8f0;
+            margin: 20px 0;
+        }
+
+        /* Amounts Section */
+        .amount-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .total-row .label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0a194e;
+        }
+
+        .total-row .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0a194e;
+            display: flex;
+            align-items: center;
+        }
+
+        .total-row .value span.currency {
+            margin-right: 4px;
+        }
+
+        /* Footer Info Section */
+        .receipt-footer {
+            background-color: #f8fafc;
+            border-radius: 12px;
+            padding: 20px 15px;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            margin-bottom: 25px;
+        }
+
+        .ref-col {
+            display: flex;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .ref-label {
+            color: #93a7c4;
+            font-weight: 600;
+        }
+
+        .ref-value {
+            font-weight: 900;
+            color: #0a194e;
+            line-height: 1.4;
+        }
+
+        .date-col {
+            font-size: 13px;
+            font-weight: 500;
+            color: #0a194e;
+            text-align: right;
+            line-height: 1.4;
+        }
+
+        /* Eco Banner */
+        .eco-banner {
+            background-color: #a7f3d0;
+            border-radius: 8px;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .eco-accent {
+            width: 8px;
+            background-color: #34d399;
+        }
+
+        .eco-content {
+            padding: 15px;
+            flex: 1;
+        }
+
+        .eco-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #064e3b;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .eco-header strong {
+            font-weight: 700;
+        }
+
+        .eco-header small {
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .eco-content p {
+            font-size: 11px;
+            color: #064e3b;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* Bottom Action Buttons */
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+            padding: 0 20px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        /* Editable fields visual cue (Subtle hover effect) */
+        [contenteditable="true"] {
+            outline: none;
+            border-bottom: 1px dashed transparent;
+            transition: border-bottom 0.2s;
+            display: inline-block;
+        }
+
+        [contenteditable="true"]:hover, [contenteditable="true"]:focus {
+            border-bottom: 1px dashed rgba(0,0,0,0.3);
+            cursor: text;
+        }
+
+        .date-col[contenteditable="true"]:hover {
+            border-bottom: 1px dashed rgba(0,0,0,0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <button class="close-btn">
+                <!-- X Icon SVG -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            <h1>Express Send</h1>
+        </header>
+
+        <!-- Main Card -->
+        <div class="receipt-wrapper">
+            <div class="check-circle">
+                <!-- Checkmark SVG -->
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+
+            <div class="receipt-card">
+                
+                <div class="recipient-info">
+                    <!-- Editable Name -->
+                    <h2 contenteditable="true">GO••••••O J•• A.</h2><br>
+                    <!-- Editable Number -->
+                    <div class="phone-pill" contenteditable="true">+63 963 012 4957</div>
+                    <p>Sent via GCash</p>
+                </div>
+
+                <hr>
+
+                <div class="amount-row">
+                    <span>Amount</span>
+                    <!-- Editable Amount (triggers update to total) -->
+                    <span contenteditable="true" id="base-amount" oninput="updateTotal()">100.00</span>
+                </div>
+
+                <hr>
+
+                <div class="total-row">
+                    <span class="label">Total Amount Sent</span>
+                    <span class="value">
+                        <span class="currency">₱</span>
+                        <!-- Editable Total -->
+                        <span contenteditable="true" id="total-amount">100.00</span>
+                    </span>
+                </div>
+
+                <div class="receipt-footer">
+                    <div class="ref-col">
+                        <span class="ref-label">Ref No.</span>
+                        <!-- Editable Ref Number (with line breaks) -->
+                        <span class="ref-value" contenteditable="true">3038 864<br>461434</span>
+                    </div>
+                    <!-- Editable Date -->
+                    <div class="date-col" contenteditable="true">Mar 17, 2026 10:57<br>PM</div>
+                </div>
+
+                <div class="eco-banner">
+                    <div class="eco-accent"></div>
+                    <div class="eco-content">
+                        <div class="eco-header">
+                            <!-- Leaf Icon SVG -->
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#064e3b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+                                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+                            </svg>
+                            <!-- Editable Eco Grams -->
+                            <span contenteditable="true"><strong>279g</strong> <small>(gCO2e)</small></span>
+                        </div>
+                        <p>By going digital, you reduce your carbon footprint from transportation, paper, and plastic.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="action-buttons">
+            <button class="action-btn">
+                <!-- Download SVG -->
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                Download
+            </button>
+            <button class="action-btn">
+                <!-- Share SVG -->
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                </svg>
+                Share
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript to automatically sync the "Amount" with the "Total Amount" -->
+    <script>
+        function updateTotal() {
+            const baseAmount = document.getElementById('base-amount').innerText;
+            document.getElementById('total-amount').innerText = baseAmount;
+        }
+    </script>
+
+</body>
+</html>
